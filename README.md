@@ -4,13 +4,15 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-An offline audit for backtests. PIT means point-in-time: only the data that existed at each moment. A backtest that peeks at the future fails this audit.
+On Feb 10, a backtest asks for January CPI: nothing exists yet. On Feb 20, the same question returns 2.50%. On Mar 20, it returns 3.10%. A February backtest that already used 3.10% peeked at the future — this audit fails it.
+
+*The numbers in this example are the demo's synthetic data.*
+
+PriceIn is an offline audit for backtests. PIT means point-in-time: only the data that existed at each moment.
 
 [Run the offline audit](#quickstart) · [Read the empirical study](docs/research/pricein-pit-empirical-study.md) · [Grok roadmap](#building-with-grok)
 
 [![GitHub Actions CI](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml) [![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml) [![MIT license](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
-
-A peek is hard to spot, because it makes the result look better: a macro number that had not been released, a later correction of that number, a trade filled at a price that had not closed, an answer from the training set showing up in the test set. PriceIn rebuilds what was knowable at each moment, reruns the backtest on it, and fails the run when it catches a peek.
 
 ## What it does
 
@@ -33,7 +35,7 @@ Gates and verdict: [§5.2](docs/research/pricein-pit-empirical-study.md#52-one-s
 
 ![14-second PriceIn demo: a synthetic CPI value stays hidden before release, reads 2.50% after the original publication, reads 3.10% after the revision, and deliberately leaky backtests are caught.](docs/pricein-audit.gif)
 
-*The 14-second demo replays the same synthetic CPI number at three moments: before release, after the first release, and after the revision.*
+*The 14-second demo: the same synthetic CPI number before release, after the first release, and after the revision.*
 
 ## Quickstart
 
@@ -50,19 +52,7 @@ python -m pricein_pit_demo --json
 python -m unittest discover -s tests -v
 ```
 
-The four checks and their wrong examples are listed in [The audit](#the-audit).
-
-### One number, three moments
-
-Ask for the same synthetic January CPI number at three different moments. What the backtest can see depends on when it asks:
-
-| When it asks | What it can see |
-| --- | --- |
-| Feb 10, before the first release | Nothing |
-| Feb 20, after the first release | **2.50%**, the original number |
-| Mar 20, after the correction | **3.10%**, the corrected number |
-
-These numbers are synthetic. If a February query already sees 3.10%, the backtest is using information that did not exist yet.
+How each check is tested is in [The audit](#the-audit).
 
 ## The audit
 
