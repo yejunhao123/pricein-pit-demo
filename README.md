@@ -1,6 +1,6 @@
 <h1 align="center">PriceIn PIT Demo</h1>
 
-<p align="center"><strong>Backtest the information you had, not the information you have now.</strong></p>
+<p align="center"><strong>A point-in-time backtest audit lab for quantitative research.</strong></p>
 
 <p align="center">
   <a href="https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml"><img src="https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions CI"></a>
@@ -15,6 +15,12 @@
 </p>
 
 **PriceIn PIT Demo is an offline verification harness for financial backtests.** It reconstructs the data available at a historical decision time, then tests four ways future information can slip into a simulation. Each deliberately broken example gives you something more useful than a green check: a concrete failure you can reproduce.
+
+<p align="center">
+  <img src="docs/pricein-audit.gif" width="800" alt="14-second PriceIn demo: an unreleased CPI value stays hidden, later revisions arrive in order, and deliberately leaky backtests are caught.">
+</p>
+
+**What the demo shows in 14 seconds:** replay a synthetic CPI release as it was known at the time, catch three intentionally broken backtest cases, and reproduce the verdict from one command.
 
 ## Quickstart
 
