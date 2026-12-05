@@ -1,33 +1,32 @@
-# pricein-pit-demo
+# PriceIn PIT Demo
 
-Minimal, **100% offline** demonstration of **Point-in-Time (PIT)** historical data reads and **anti-lookahead** backtest verification guards, using deterministic synthetic data and the Python 3.10+ standard library only (zero external packages, zero network calls, zero API keys).
+**A reproducibility harness for point-in-time financial research.** Replay what a model could actually have known at each historical decision point, and test whether your backtest accidentally uses future information.
 
-## Why This Exists
+This public demo is a standalone, offline slice of PriceIn. It uses deterministic synthetic data, SQLite, and only the Python 3.10+ standard library. No API keys, downloads, or trading accounts are needed.
 
-Financial backtests frequently fail in live trading due to subtle temporal leakage:
+## Reproduce the audit
 
-1. **Macro revision leakage** — querying revised economic releases as if they had been known on the original observation date.
-2. **Same-bar execution leakage** — generating a signal after market close and executing at the same close price.
-3. **Train/test label overlap** — evaluating multi-day forward targets across adjacent splits without purging and embargoing.
-4. **Full-sample leakage** — fitting scalers, means, or regimes over future bars before stepping through historical time.
-
-This repository isolates the core verification primitives behind **PriceIn** into a compact, auditable synthetic demo.
-
-## Quickstart (One Command)
-
-Requires Python 3.10+ with no third-party dependencies:
+From the repository root, run:
 
 ```bash
 python -m pricein_pit_demo
-```
-
-For machine-readable JSON output:
-
-```bash
 python -m pricein_pit_demo --json
+python -m unittest discover -s tests -v
 ```
 
-### Example Output
+The first command prints a human-readable audit, the second emits structured results, and the third exercises both valid cases and deliberately broken ones.
+
+## What the demo verifies
+
+| Check | Failure it detects | What to look for |
+| --- | --- | --- |
+| **Point-in-time revision replay** | Treating a later macroeconomic revision as if it were known on the observation date | A synthetic CPI reading is absent before release, then appears as the original print, and changes only after the revision is published. |
+| **Signal-to-execution ordering** | Pricing a trade at a close that was already used to compute the signal | The audit requires `latest input ≤ signal < execution` and rejects a deliberately invalid same-bar fill. |
+| **Purged and embargoed walk-forward evaluation** | Forward-looking labels overlapping across train and test windows | Valid folds pass; a deliberately unpurged split is rejected. |
+| **Future-truncation invariance** | Earlier outputs changing when later observations are removed | The reference signal is unchanged on the tested prefixes; the deliberately leaky signal is not. |
+
+<details>
+<summary>Example audit output</summary>
 
 ```text
 === PriceIn PIT & Anti-Lookahead Minimal Offline Demo ===
@@ -54,33 +53,23 @@ Network : disabled (100% offline, Python stdlib only)
 OVERALL VERDICT: ALL INVARIANTS VERIFIED
 ```
 
-## Run Tests
+</details>
 
-```bash
-python -m unittest discover -s tests -v
-```
+## Where to start in the code
 
-## Project Layout
+- [`pit_store.py`](pricein_pit_demo/pit_store.py): SQLite point-in-time queries that distinguish the observation period from the release timestamp, plus deterministic fixture generation.
+- [`leakage_guards.py`](pricein_pit_demo/leakage_guards.py): timestamps, fold isolation, and prefix-invariance checks.
+- [`cli.py`](pricein_pit_demo/cli.py): turns these checks into a single offline command with text and JSON output.
+- [`test_pit_demo.py`](tests/test_pit_demo.py): regression tests and negative controls. [CI](.github/workflows/ci.yml) is configured to run the demo and tests on Python 3.10 and 3.12.
 
-```text
-pricein-pit-demo/
-├── pricein_pit_demo/
-│   ├── pit_store.py        # Bitemporal SQLite PIT store + deterministic synthetic generator
-│   ├── leakage_guards.py   # Execution-order, purge/embargo, and future-truncation guards
-│   ├── cli.py              # Single-command offline verification runner
-│   └── __main__.py         # `python -m pricein_pit_demo` entrypoint
-├── tests/
-│   └── test_pit_demo.py    # Unit tests covering positive invariants & negative controls
-├── .github/workflows/ci.yml
-├── pyproject.toml
-└── LICENSE                 # MIT
-```
+## What I plan to build with Grok
 
-## Scope & Disclaimer
+Use **Grok Build** to extend the test suite with adversarial fixtures for delayed releases, missing revisions, and boundary-time errors. Then prototype a **Grok API** audit-summary tool that reads the demo’s JSON, cites the specific checks and timestamps behind each finding, and explains failures without changing the underlying verdicts. The deterministic checks would stay the source of truth.
 
-- Every series in this demo is **deterministically generated synthetic data** (`seed=42`).
-- No proprietary trading strategies, live market feeds, external APIs, or account credentials are included.
+These are planned extensions, not features already shipped. The current demo runs fully offline without Grok.
 
-## License
+## Scope and license
 
-[MIT](LICENSE)
+This is a verification demo, not a trading strategy or a claim of performance on real markets. It contains no live feeds, proprietary trading logic, or credentials. Passing the included checks does not establish that an arbitrary backtest is free of leakage.
+
+[MIT License](LICENSE)
