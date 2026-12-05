@@ -2,6 +2,8 @@
 
 # PriceIn PIT Demo
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
 An offline point-in-time audit for backtests. It fails any simulation that used data which was not public yet.
 
 [Run the offline audit](#quickstart) · [Read the empirical study](docs/research/pricein-pit-empirical-study.md) · [Grok roadmap](#building-with-grok)
