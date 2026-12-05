@@ -11,6 +11,7 @@
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#the-audit">The audit</a> ·
+  <a href="docs/research/">Research results</a> ·
   <a href="#building-with-grok">Grok roadmap</a>
 </p>
 
@@ -21,6 +22,8 @@
 </p>
 
 **What the demo shows in 14 seconds:** replay a synthetic CPI release as it was known at the time, catch three intentionally broken backtest cases, and reproduce the verdict from one command.
+
+> **[Read the empirical research report →](docs/research/pricein-pit-empirical-study.md)** The frozen 2023–2025 overlay reduced drawdown against buy-and-hold on 6/6 gate targets but did not beat the matched-exposure static benchmark on Sharpe on any of the four core targets. The public demo below reproduces selected audit checks with synthetic data, not the private backtest.
 
 ## Quickstart
 
