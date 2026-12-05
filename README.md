@@ -1,33 +1,28 @@
-<h1 align="center">PriceIn PIT Demo</h1>
+![PriceIn point-in-time audit: a market path that stops at the as-of line, with the future region blocked off](docs/pricein-hero.svg)
 
-<p align="center"><strong>A point-in-time backtest audit lab for quantitative research.</strong></p>
+# PriceIn PIT Demo
 
-<p align="center">
-  <a href="https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml"><img src="https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions CI"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10 or newer"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-238636" alt="MIT license"></a>
-</p>
+Audit a backtest against the data that was available when each decision was made.
 
-<p align="center">
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#the-audit">The audit</a> ·
-  <a href="docs/research/">Research results</a> ·
-  <a href="#building-with-grok">Grok roadmap</a>
-</p>
+[Run the offline audit](#quickstart) · [Read the empirical study](docs/research/pricein-pit-empirical-study.md) · [Grok roadmap](#building-with-grok)
 
-**PriceIn PIT Demo is an offline verification harness for financial backtests.** It reconstructs the data available at a historical decision time, then tests four ways future information can slip into a simulation. Each deliberately broken example gives you something more useful than a green check: a concrete failure you can reproduce.
+[![GitHub Actions CI](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml) [![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml) [![MIT license](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
 
-<p align="center">
-  <img src="docs/pricein-audit.gif" width="800" alt="14-second PriceIn demo: an unreleased CPI value stays hidden, later revisions arrive in order, and deliberately leaky backtests are caught.">
-</p>
+A macro observation has two clocks: the period it describes, and the moment its value became public. PriceIn is a point-in-time backtest audit lab that replays the second clock and audits four ways future information can enter a backtest, so a simulation cannot quietly read a number before it was published or after it was revised.
 
-**What the demo shows in 14 seconds:** replay a synthetic CPI release as it was known at the time, catch three intentionally broken backtest cases, and reproduce the verdict from one command.
+**Frozen 2023–2025 study.** The overlay reduced maximum drawdown versus buy-and-hold on 6 of 6 gate targets (G1). It beat the static matched-exposure benchmark on Sharpe on 0 of 4 core targets (G2). The overall verdict was `FAIL_OR_PARTIAL`.
 
-> **[Read the empirical research report →](docs/research/pricein-pit-empirical-study.md)** The frozen 2023–2025 overlay reduced drawdown against buy-and-hold on 6/6 gate targets but did not beat the matched-exposure static benchmark on Sharpe on any of the four core targets. The public demo below reproduces selected audit checks with synthetic data, not the private backtest.
+The public demo uses synthetic data. The report summarizes a separate, privately run historical simulation that cannot be rerun or independently replicated from this repository. The 752-session test window was predominantly rising, with sharp reversals and no prolonged bear market: read G1 as shallower drawdowns in that window, and G2 as no established risk-adjusted timing advantage over matched exposure. The 2026+ forward shadow is in progress and has not passed independent acceptance.
+
+Gates and verdict: [§5.2](docs/research/pricein-pit-empirical-study.md#52-one-shot-frozen-locked-blind-test-20232025-752-nyse-sessions) · shadow status: [§6](docs/research/pricein-pit-empirical-study.md#6-forward-shadow-window-2026-status) · limitations: [§7](docs/research/pricein-pit-empirical-study.md#7-methodological-limitations--evidence-boundary) · reproducibility boundary: [§8](docs/research/pricein-pit-empirical-study.md#8-reproduce-the-public-audit) · [research index](docs/research/)
+
+![14-second PriceIn demo: a synthetic CPI value stays hidden before release, reads 2.50% after the original publication, reads 3.10% after the revision, and deliberately leaky backtests are caught.](docs/pricein-audit.gif)
+
+*The 14-second demo replays synthetic CPI before release, after the original publication, and after a revision. One offline command runs four audit checks and catches three deliberately broken cases.*
 
 ## Quickstart
 
-From a local clone, run the demo with Python 3.10 or newer. No package installation, market data, or API keys required.
+From a local clone, run the demo with Python 3.10 or newer. No package installation, market data, or API keys required. It reproduces the four checks and the three deliberately broken cases listed in [The audit](#the-audit).
 
 ```bash
 python -m pricein_pit_demo
@@ -42,7 +37,7 @@ python -m unittest discover -s tests -v
 
 ### One observation, three replay times
 
-A macroeconomic observation has two clocks: **what period it describes** and **when its value became knowable**. This synthetic CPI fixture makes the distinction visible:
+Query the same synthetic January CPI observation at three replay times. What the backtest can see depends on when it asks:
 
 | Replay time | What the backtest can see |
 | --- | --- |
