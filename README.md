@@ -107,12 +107,12 @@ OVERALL VERDICT: ALL INVARIANTS VERIFIED
 
 ## Building with Grok
 
-**Planned next step: turn audit failures into test cases people can reproduce.**
+The 14-second demo replays synthetic CPI at three points in time. The value is hidden before publication, reads 2.50% from the original release, and reads 3.10% starting at the revision’s publication time. The one-command offline demo audits four ways future information can enter a backtest. All six regression tests pass on Python 3.10 and 3.12. [CI results](https://github.com/yejunhao123/pricein-pit-demo/actions/runs/47492935028)
 
-1. **Grok Build:** expand the regression suite with delayed releases, missing revisions, and events that occur exactly on a time boundary. A useful result is a small, reproducible test that rejects the bad case and accepts the corrected one.
-2. **Grok API:** prototype a report assistant that reads the structured audit output, points to the exact failed check and timestamp, and explains the discrepancy. The explanation is generated; the pass/fail verdict stays deterministic.
+The next milestone is to help a researcher go from a failed audit to a reproducible test and a diagnosis they can verify. I plan to build it in two steps.
 
-The current demo does not depend on Grok. These are proposed extensions, not shipped integrations.
+1. **Grok Build for regression tests.** Use Grok Build to draft tests for a delayed first release, the exact revision timestamp, and execution at the same instant as signal generation. Ship one pair of fixtures for each boundary. In CI, each corrected case must pass and each deliberately leaky negative control must fail the expected check.
+2. **Grok API for evidence-backed explanations.** Prototype an optional explainer that reads the structured audit JSON. It will name the failed check, cite the JSON paths and values behind each finding, and flag missing evidence. Validate it on four failure reports, one per audit check, and one incomplete report. The explainer must identify the expected failed check in each complete report, match every citation to its source, and flag the evidence gap in the incomplete report. Running with the explainer enabled, disabled, or unavailable must produce identical deterministic audit JSON and exit codes for the same inputs.
 
 ## Scope
 
