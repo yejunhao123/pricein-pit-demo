@@ -2,17 +2,30 @@
 
 # PriceIn PIT Demo
 
-Audit a backtest against the data that was available when each decision was made.
+An offline point-in-time audit for backtests. It checks for look-ahead bias: whether a simulation only used data that was already public at the moment it made each decision.
 
 [Run the offline audit](#quickstart) · [Read the empirical study](docs/research/pricein-pit-empirical-study.md) · [Grok roadmap](#building-with-grok)
 
 [![GitHub Actions CI](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yejunhao123/pricein-pit-demo/actions/workflows/ci.yml) [![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml) [![MIT license](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
 
-A macro observation has two clocks: the period it describes, and the moment its value became public. PriceIn is a point-in-time backtest audit lab that replays the second clock and audits four ways future information can enter a backtest, so a simulation cannot quietly read a number before it was published or after it was revised.
+A backtest can look good for the wrong reason: it quietly uses information that did not exist yet. A macro number that had not been released, a later revision of that number, a price that had not closed when the signal was computed, or a label that leaks from the training window into the test window. PriceIn replays the data the way it was known at the time, and fails the run when it finds that leak.
 
-**Frozen 2023–2025 study.** The overlay reduced maximum drawdown versus buy-and-hold on 6 of 6 gate targets (G1). It beat the static matched-exposure benchmark on Sharpe on 0 of 4 core targets (G2). The overall verdict was `FAIL_OR_PARTIAL`.
+## What you get
 
-The public demo uses synthetic data. The report summarizes a separate, privately run historical simulation that cannot be rerun or independently replicated from this repository. The 752-session test window was predominantly rising, with sharp reversals and no prolonged bear market: read G1 as shallower drawdowns in that window, and G2 as no established risk-adjusted timing advantage over matched exposure. The 2026+ forward shadow is in progress and has not passed independent acceptance.
+- **One command, nothing to install.** `python -m pricein_pit_demo` runs offline on Python 3.10 or newer with the standard library only. No packages, no data downloads, no API keys.
+- **Four checks.** Point-in-time visibility, signal before execution, train/test isolation with purge and embargo, and future-truncation invariance.
+- **Three broken cases on purpose.** The audit has to catch them, so you see a concrete failure instead of a green tick.
+- **Text and JSON output**, six regression tests, and CI on Python 3.10 and 3.12.
+
+## What the study found
+
+The frozen 2023–2025 blind test of the drawdown overlay, graded against gates that were fixed before the data was opened:
+
+- **G1, drawdown defence:** shallower maximum drawdown than buy-and-hold on **6 of 6** targets.
+- **G2, timing against matched exposure:** higher Sharpe than a static matched-exposure benchmark on **0 of 4** core targets.
+- **Overall verdict:** `FAIL_OR_PARTIAL`.
+
+The demo in this repository runs on synthetic data. The report summarizes a separate, privately run historical simulation that cannot be rerun from here. Its test window was 752 sessions, mostly rising, with sharp reversals and no prolonged bear market: read G1 as shallower drawdowns in that window, and G2 as no established risk-adjusted timing advantage over matched exposure. The 2026+ forward shadow is in progress and has not passed independent acceptance.
 
 Gates and verdict: [§5.2](docs/research/pricein-pit-empirical-study.md#52-one-shot-frozen-locked-blind-test-20232025-752-nyse-sessions) · shadow status: [§6](docs/research/pricein-pit-empirical-study.md#6-forward-shadow-window-2026-status) · limitations: [§7](docs/research/pricein-pit-empirical-study.md#7-methodological-limitations--evidence-boundary) · reproducibility boundary: [§8](docs/research/pricein-pit-empirical-study.md#8-reproduce-the-public-audit) · [research index](docs/research/)
 
