@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-On Feb 10, a backtest asks for January CPI: nothing exists yet. On Feb 20, the same question returns 2.50%. On Mar 20, it returns 3.10%. A February backtest that already used 3.10% peeked at the future — this audit fails it.
+Ask for January CPI on Feb 10 and nothing exists yet. Ask on Feb 20 and it reads 2.50%. Ask on Mar 20 and it reads 3.10%. A February backtest that already used 3.10% peeked at the future — this audit fails it.
 
 *The numbers in this example are the demo's synthetic data.*
 
@@ -17,7 +17,7 @@ PriceIn is an offline audit for backtests. PIT means point-in-time: only the dat
 ## What it does
 
 - **One command, nothing to install.** `python -m pricein_pit_demo` runs offline on Python 3.10 or newer with the standard library only. No packages, no downloads, no API keys.
-- **Four checks.** What was knowable at the time, signal before fill, training that does not leak into testing, and adding future data must not rewrite history.
+- **Four checks.** What was knowable at the time? Was the signal computed before the fill? Did training leak into testing? Does adding future data rewrite history?
 - **Three wrong examples, on purpose.** The audit has to catch all three, so a pass means something.
 - **Text and JSON output**, six automated tests, run on Python 3.10 and 3.12 by GitHub Actions.
 
@@ -29,7 +29,9 @@ In the 2023–2025 blind test, the pass marks were fixed before the data was ope
 - **G2, steadier returns:** the Sharpe ratio did not beat a static portfolio held at the same average exposure (matched-exposure benchmark) on **0 of 4** core targets.
 - **Verdict:** `FAIL_OR_PARTIAL`.
 
-The demo in this repository runs on synthetic data. The report summarizes a separate, privately run historical simulation that cannot be rerun from here. Its window was 752 trading sessions, mostly rising, with a few sharp drops that quickly reversed, and no prolonged bear market. So G1 shows shallower drawdowns in that window, and G2 shows no proof of steadier returns than holding the same exposure. Observation continues after 2026, and those results have not passed independent review.
+The demo in this repository runs on synthetic data. The report summarizes a separate, privately run historical simulation that cannot be rerun from here.
+
+Its window was 752 trading sessions, mostly rising, with a few sharp drops that quickly reversed, and no prolonged bear market. So G1 shows shallower drawdowns in that window, and G2 shows no proof of steadier returns than holding the same exposure. Observation continues after 2026, and those results have not passed independent review.
 
 Gates and verdict: [§5.2](docs/research/pricein-pit-empirical-study.md#52-one-shot-frozen-locked-blind-test-20232025-752-nyse-sessions) · shadow status: [§6](docs/research/pricein-pit-empirical-study.md#6-forward-shadow-window-2026-status) · limitations: [§7](docs/research/pricein-pit-empirical-study.md#7-methodological-limitations--evidence-boundary) · reproducibility boundary: [§8](docs/research/pricein-pit-empirical-study.md#8-reproduce-the-public-audit) · [research index](docs/research/)
 
@@ -59,9 +61,9 @@ How each check is tested is in [The audit](#the-audit).
 | Check | What it prevents | How the demo tests it |
 | --- | --- | --- |
 | **What was knowable at the time** | Using a number that was not released yet, or a later correction of it | Ask for the same number before release, after release, and after the correction. |
-| **Signal before fill** | Filling a trade at a price that had not closed yet | Require `latest input ≤ signal < execution`; reject a deliberately wrong same-bar fill. |
-| **Training does not leak into testing** | Future returns from training showing up in the test window | Drop the overlapping samples and leave a gap; reject a deliberately uncleaned split. |
-| **Future data must not rewrite history** | Adding later rows changes earlier signals | Compare the same history before and after truncating the data; catch a deliberately leaky signal. |
+| **Signal before fill** | Filling a trade at a price that had not closed yet | Require `latest input ≤ signal < execution`; a same-bar fill must be rejected. |
+| **Training does not leak into testing** | Future returns from training showing up in the test window | Drop overlapping samples and leave a gap; an uncleaned split must be rejected. |
+| **Future data must not rewrite history** | Adding later rows changes earlier signals | Compare the same history before and after truncation; a signal that changes must be caught. |
 
 ```mermaid
 flowchart LR
@@ -116,11 +118,11 @@ The one-command demo audits four ways future information can enter a backtest, a
 
 The next milestone is to help a researcher go from a failed audit to a reproducible test and a diagnosis they can verify. I plan to build it in two steps.
 
-1. **Grok Build for regression tests.** Use Grok Build to draft tests for a delayed first release, the exact revision timestamp, and execution at the same instant as signal generation. Ship one pair of fixtures for each boundary. In CI, each corrected case must pass and each deliberately leaky negative control must fail the expected check.
-2. **Grok API for evidence-backed explanations.** Prototype an optional explainer that reads the structured audit JSON. It will name the failed check, cite the JSON paths and values behind each finding, and flag missing evidence. Validate it on four failure reports, one per audit check, and one incomplete report. The explainer must identify the expected failed check in each complete report, match every citation to its source, and flag the evidence gap in the incomplete report. Running with the explainer enabled, disabled, or unavailable must produce identical deterministic audit JSON and exit codes for the same inputs.
+1. **Grok Build for regression tests.** Draft tests for three boundaries: a delayed first release, the exact revision timestamp, and execution at the same instant as the signal. Ship one pair of fixtures per boundary. In CI, each corrected case must pass and each deliberately leaky negative control must fail the expected check.
+2. **Grok API for evidence-backed explanations.** Build an optional explainer that reads the audit JSON: name the failed check, cite the JSON paths and values behind each finding, and flag missing evidence. Validate it on four failure reports, one per check, plus one incomplete report. It must identify the expected failed check in every complete report, match every citation to its source, and flag the evidence gap in the incomplete one. With the explainer enabled, disabled, or unavailable, the same inputs must produce identical audit JSON and exit codes.
 
 ## Scope
 
-This is a reference implementation for auditing a backtest, not a trading strategy or a performance claim. It contains no live market feeds, proprietary trading logic, or credentials. Passing these checks does not prove an arbitrary backtest is free of leakage.
+This is a reference implementation for auditing a backtest, not a trading strategy, and it promises no returns. It contains no live market feeds, proprietary trading logic, or credentials. Passing these checks does not prove an arbitrary backtest is free of leakage.
 
 [MIT License](LICENSE)
